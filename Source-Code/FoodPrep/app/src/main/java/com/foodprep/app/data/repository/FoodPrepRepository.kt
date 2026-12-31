@@ -89,11 +89,39 @@ class FoodPrepRepository {
         ),
         FoodItem(
             name = "Canned Black Beans",
-            category = FoodCategory.CANNED_GOODS,
+            category = FoodCategory.BEANS_LEGUMES,
             quantity = 10,
             unit = "cans",
             caloriesPerUnit = 420,
-            daysUntilExpiry = 180
+            daysUntilExpiry = 180,
+            notes = "Ready-to-eat plant protein and fiber"
+        ),
+        FoodItem(
+            name = "Dried Red Lentils",
+            category = FoodCategory.BEANS_LEGUMES,
+            quantity = 3,
+            unit = "kg bags",
+            caloriesPerUnit = 3500,
+            daysUntilExpiry = 730,
+            notes = "Quick-cooking staple with long shelf life"
+        ),
+        FoodItem(
+            name = "Canned Vegetable Soup",
+            category = FoodCategory.CANNED_GOODS,
+            quantity = 6,
+            unit = "cans",
+            caloriesPerUnit = 260,
+            daysUntilExpiry = 420,
+            notes = "Comforting meal that requires minimal heating"
+        ),
+        FoodItem(
+            name = "Powdered Whole Milk",
+            category = FoodCategory.DAIRY_ALT,
+            quantity = 2,
+            unit = "tins",
+            caloriesPerUnit = 2100,
+            daysUntilExpiry = 540,
+            notes = "Just add clean water for drinks or cooking"
         ),
         FoodItem(
             name = "Peanut Butter",

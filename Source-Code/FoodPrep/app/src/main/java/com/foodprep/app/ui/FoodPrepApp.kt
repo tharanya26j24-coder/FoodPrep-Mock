@@ -24,13 +24,16 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.foodprep.app.ui.screens.DashboardScreen
 import com.foodprep.app.ui.screens.FavoritesScreen
+import com.foodprep.app.ui.screens.FoodDetailScreen
 import com.foodprep.app.ui.screens.GuidesScreen
 import com.foodprep.app.ui.screens.PantryScreen
 import com.foodprep.app.ui.screens.SettingsScreen
@@ -58,9 +61,14 @@ fun FoodPrepApp(
 ) {
     val uiState by viewModel.uiState.collectAsState()
     val backStack = remember { mutableStateListOf(FoodPrepTab.HOME) }
+    var selectedFoodId by remember { mutableStateOf<String?>(null) }
+    val selectedFood = selectedFoodId?.let { id ->
+        uiState.foodItems.find { it.id == id }
+    }
     val currentTab = backStack.last()
 
     fun navigateTo(tab: FoodPrepTab) {
+        selectedFoodId = null
         if (currentTab == tab) return
         if (tab == FoodPrepTab.HOME) {
             backStack.clear()
@@ -71,9 +79,13 @@ fun FoodPrepApp(
         }
     }
 
-    // Back button returns through visited tabs and finally to Home before exiting
-    BackHandler(enabled = backStack.size > 1) {
-        backStack.removeAt(backStack.lastIndex)
+    // Back button closes Food Details first, then pops visited tabs back to Home
+    BackHandler(enabled = selectedFood != null || backStack.size > 1) {
+        if (selectedFood != null) {
+            selectedFoodId = null
+        } else if (backStack.size > 1) {
+            backStack.removeAt(backStack.lastIndex)
+        }
     }
 
     Scaffold(
@@ -99,49 +111,61 @@ fun FoodPrepApp(
             }
         }
     ) { innerPadding ->
-        AnimatedContent(
-            targetState = currentTab,
-            transitionSpec = {
-                fadeIn(animationSpec = tween(220)) togetherWith
-                    fadeOut(animationSpec = tween(180))
-            },
-            label = "FoodPrepTabTransition"
-        ) { tab ->
-            when (tab) {
-                FoodPrepTab.HOME -> DashboardScreen(
-                    uiState = uiState,
-                    onSearchQueryChange = viewModel::setSearchQuery,
-                    onToggleFavorite = viewModel::toggleFavorite,
-                    onCategoryClick = { category ->
-                        viewModel.selectCategory(category)
-                        navigateTo(FoodPrepTab.CATEGORIES)
-                    },
-                    modifier = Modifier.padding(innerPadding)
-                )
-                FoodPrepTab.CATEGORIES -> PantryScreen(
-                    uiState = uiState,
-                    onSearchQueryChange = viewModel::setSearchQuery,
-                    onSelectCategory = viewModel::selectCategory,
-                    onUpdateQuantity = viewModel::updateFoodQuantity,
-                    onRemoveItem = viewModel::removeFoodItem,
-                    onAddItem = viewModel::addFoodItem,
-                    modifier = Modifier.padding(innerPadding)
-                )
-                FoodPrepTab.FAVORITES -> FavoritesScreen(
-                    uiState = uiState,
-                    onToggleFavorite = viewModel::toggleFavorite,
-                    modifier = Modifier.padding(innerPadding)
-                )
-                FoodPrepTab.GUIDES -> GuidesScreen(
-                    uiState = uiState,
-                    modifier = Modifier.padding(innerPadding)
-                )
-                FoodPrepTab.SETTINGS -> SettingsScreen(
-                    uiState = uiState,
-                    darkThemeEnabled = darkThemeEnabled,
-                    onToggleDarkTheme = onToggleDarkTheme,
-                    modifier = Modifier.padding(innerPadding)
-                )
+        if (selectedFood != null) {
+            FoodDetailScreen(
+                item = selectedFood,
+                onBack = { selectedFoodId = null },
+                onToggleFavorite = { viewModel.toggleFavorite(selectedFood.id) },
+                onUpdateQuantity = { delta -> viewModel.updateFoodQuantity(selectedFood.id, delta) },
+                onRemove = { viewModel.removeFoodItem(selectedFood.id) },
+                modifier = Modifier.padding(innerPadding)
+            )
+        } else {
+            AnimatedContent(
+                targetState = currentTab,
+                transitionSpec = {
+                    fadeIn(animationSpec = tween(220)) togetherWith
+                        fadeOut(animationSpec = tween(180))
+                },
+                label = "FoodPrepTabTransition"
+            ) { tab ->
+                when (tab) {
+                    FoodPrepTab.HOME -> DashboardScreen(
+                        uiState = uiState,
+                        onSearchQueryChange = viewModel::setSearchQuery,
+                        onToggleFavorite = viewModel::toggleFavorite,
+                        onCategoryClick = { category ->
+                            viewModel.selectCategory(category)
+                            navigateTo(FoodPrepTab.CATEGORIES)
+                        },
+                        modifier = Modifier.padding(innerPadding)
+                    )
+                    FoodPrepTab.CATEGORIES -> PantryScreen(
+                        uiState = uiState,
+                        onSearchQueryChange = viewModel::setSearchQuery,
+                        onSelectCategory = viewModel::selectCategory,
+                        onUpdateQuantity = viewModel::updateFoodQuantity,
+                        onRemoveItem = viewModel::removeFoodItem,
+                        onAddItem = viewModel::addFoodItem,
+                        onItemClick = { item -> selectedFoodId = item.id },
+                        modifier = Modifier.padding(innerPadding)
+                    )
+                    FoodPrepTab.FAVORITES -> FavoritesScreen(
+                        uiState = uiState,
+                        onToggleFavorite = viewModel::toggleFavorite,
+                        modifier = Modifier.padding(innerPadding)
+                    )
+                    FoodPrepTab.GUIDES -> GuidesScreen(
+                        uiState = uiState,
+                        modifier = Modifier.padding(innerPadding)
+                    )
+                    FoodPrepTab.SETTINGS -> SettingsScreen(
+                        uiState = uiState,
+                        darkThemeEnabled = darkThemeEnabled,
+                        onToggleDarkTheme = onToggleDarkTheme,
+                        modifier = Modifier.padding(innerPadding)
+                    )
+                }
             }
         }
     }

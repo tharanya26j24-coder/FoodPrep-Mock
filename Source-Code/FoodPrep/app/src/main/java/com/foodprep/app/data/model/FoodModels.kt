@@ -7,6 +7,7 @@ enum class FoodCategory(val displayName: String) {
     CANNED_GOODS("Canned Goods"),
     WATER("Water & Hydration"),
     PROTEIN("Protein & Meat"),
+    BEANS_LEGUMES("Beans & Legumes"),
     DAIRY_ALT("Dairy & Alternatives"),
     SNACKS("Energy & Rations"),
     MEDICAL_NUTRITION("Electrolytes & Aid")

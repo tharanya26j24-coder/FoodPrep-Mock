@@ -122,6 +122,7 @@ fun CategoryBadgeIcon(
         FoodCategory.CANNED_GOODS -> Triple(Icons.Default.Inventory2, SoftSage, FreshGreen)
         FoodCategory.WATER -> Triple(Icons.Default.LocalDrink, Color(0xFFE0F2FE), Color(0xFF0369A1))
         FoodCategory.PROTEIN -> Triple(Icons.Default.SetMeal, AmberSoft, AmberWarm)
+        FoodCategory.BEANS_LEGUMES -> Triple(Icons.Default.Grain, SoftSage, ForestGreen)
         FoodCategory.DAIRY_ALT -> Triple(Icons.Default.Egg, WarmCreamCard, FreshGreen)
         FoodCategory.SNACKS -> Triple(Icons.Default.Bolt, SoftSage, ForestGreen)
         FoodCategory.MEDICAL_NUTRITION -> Triple(Icons.Default.MedicalServices, Color(0xFFFEE2E2), Color(0xFFB91C1C))

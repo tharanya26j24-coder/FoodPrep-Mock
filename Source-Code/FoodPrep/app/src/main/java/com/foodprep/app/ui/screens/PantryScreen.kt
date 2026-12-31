@@ -57,6 +57,7 @@ fun PantryScreen(
     onUpdateQuantity: (String, Int) -> Unit,
     onRemoveItem: (String) -> Unit,
     onAddItem: (String, FoodCategory, Int, String, Int, Int, String) -> Unit,
+    onItemClick: (FoodItem) -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     var showAddDialog by remember { mutableStateOf(false) }
@@ -137,6 +138,7 @@ fun PantryScreen(
                 items(uiState.filteredFoodItems, key = { it.id }) { item ->
                     FoodItemCard(
                         item = item,
+                        onClick = { onItemClick(item) },
                         onIncrease = { onUpdateQuantity(item.id, 1) },
                         onDecrease = { onUpdateQuantity(item.id, -1) },
                         onDelete = { onRemoveItem(item.id) }
@@ -161,11 +163,13 @@ fun PantryScreen(
 @Composable
 private fun FoodItemCard(
     item: FoodItem,
+    onClick: () -> Unit,
     onIncrease: () -> Unit,
     onDecrease: () -> Unit,
     onDelete: () -> Unit
 ) {
     Card(
+        onClick = onClick,
         shape = RoundedCornerShape(20.dp),
         colors = CardDefaults.cardColors(containerColor = PureWhite),
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
