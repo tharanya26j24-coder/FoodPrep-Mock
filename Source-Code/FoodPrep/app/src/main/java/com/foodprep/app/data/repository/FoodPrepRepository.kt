@@ -19,7 +19,7 @@ class FoodPrepRepository(context: Context? = null) {
     private val _foodItems = MutableStateFlow(loadInitialFoodItems())
     val foodItems: StateFlow<List<FoodItem>> = _foodItems.asStateFlow()
 
-    private val _checklistItems = MutableStateFlow(defaultChecklistItems())
+    private val _checklistItems = MutableStateFlow(loadInitialChecklistItems())
     val checklistItems: StateFlow<List<ChecklistItem>> = _checklistItems.asStateFlow()
 
     private val _preparationGuides = MutableStateFlow(defaultPreparationGuides())
@@ -33,9 +33,22 @@ class FoodPrepRepository(context: Context? = null) {
         }
     }
 
+    private fun loadInitialChecklistItems(): List<ChecklistItem> {
+        val defaults = defaultChecklistItems()
+        val savedCompleted = prefs?.getStringSet(KEY_COMPLETED_CHECKLIST, null) ?: return defaults
+        return defaults.map { item ->
+            item.copy(isCompleted = savedCompleted.contains(item.title))
+        }
+    }
+
     private fun persistFavorites(items: List<FoodItem>) {
         val favoriteNames = items.filter { it.isFavorite }.map { it.name }.toSet()
         prefs?.edit()?.putStringSet(KEY_FAVORITES, favoriteNames)?.apply()
+    }
+
+    private fun persistChecklist(items: List<ChecklistItem>) {
+        val completedTitles = items.filter { it.isCompleted }.map { it.title }.toSet()
+        prefs?.edit()?.putStringSet(KEY_COMPLETED_CHECKLIST, completedTitles)?.apply()
     }
 
     fun toggleFavorite(id: String) {
@@ -51,6 +64,7 @@ class FoodPrepRepository(context: Context? = null) {
     companion object {
         private const val PREFS_NAME = "foodprep_prefs"
         private const val KEY_FAVORITES = "favorite_food_names"
+        private const val KEY_COMPLETED_CHECKLIST = "completed_checklist_titles"
     }
 
     fun addFoodItem(item: FoodItem) {
@@ -76,9 +90,11 @@ class FoodPrepRepository(context: Context? = null) {
 
     fun toggleChecklistItem(id: String) {
         _checklistItems.update { current ->
-            current.map { item ->
+            val updated = current.map { item ->
                 if (item.id == id) item.copy(isCompleted = !item.isCompleted) else item
             }
+            persistChecklist(updated)
+            updated
         }
     }
 
