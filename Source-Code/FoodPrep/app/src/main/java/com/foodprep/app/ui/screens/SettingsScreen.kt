@@ -121,17 +121,68 @@ fun SettingsScreen(
         ) {
             Column(
                 modifier = Modifier.padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(4.dp)
+                verticalArrangement = Arrangement.spacedBy(6.dp)
             ) {
                 Text(
-                    text = "FoodPrep v1.0.0",
+                    text = "About FoodPrep",
                     style = MaterialTheme.typography.titleMedium,
                     color = ForestGreen
                 )
                 Text(
-                    text = "Emergency Food Preparation & Readiness for Android",
+                    text = "Version 1.0.0 • Emergency Food Preparation & Readiness for Android",
                     style = MaterialTheme.typography.bodySmall,
                     color = ForestGreen
+                )
+                Text(
+                    text = "Built with Kotlin & Jetpack Compose for fast, offline-first emergency planning.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = FreshGreen
+                )
+            }
+        }
+
+        Card(
+            shape = RoundedCornerShape(20.dp),
+            colors = CardDefaults.cardColors(containerColor = PureWhite),
+            elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Column(
+                modifier = Modifier.padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                Text(
+                    text = "Privacy Details",
+                    style = MaterialTheme.typography.titleMedium,
+                    color = ForestGreen
+                )
+                Text(
+                    text = "FoodPrep works 100% offline. Your favorites and checklist progress are stored locally on your device using Android SharedPreferences. No personal data is collected, tracked, or sent to any external server.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
+
+        Card(
+            shape = RoundedCornerShape(20.dp),
+            colors = CardDefaults.cardColors(containerColor = PureWhite),
+            elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Column(
+                modifier = Modifier.padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                Text(
+                    text = "Food Safety Disclaimer",
+                    style = MaterialTheme.typography.titleMedium,
+                    color = ForestGreen
+                )
+                Text(
+                    text = "Information in FoodPrep is for general emergency preparedness reference only and does not replace official guidance from USDA, CDC, FDA, or Ready.gov. Always inspect packaging, seals, and manufacturer labels before consuming any food. When in doubt, throw it out.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
         }
