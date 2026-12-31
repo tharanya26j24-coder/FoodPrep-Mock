@@ -152,6 +152,20 @@ fun FoodSafetyScreen(
                 )
             )
 
+            SafetyTopicCard(
+                title = "Power Outage Food Safety",
+                icon = Icons.Default.HealthAndSafety,
+                iconBg = SoftSage,
+                iconTint = ForestGreen,
+                points = listOf(
+                    "Keep refrigerator and freezer doors closed: an unopened fridge stays cold (~40°F / 4°C) for about 4 hours; a full freezer holds ~48 hours (24 hours if half-full).",
+                    "Use appliance thermometers to check temperatures once power returns. Keep the fridge at 40°F (4°C) or below and freezer at 0°F (-18°C) or below.",
+                    "Discard perishable foods (meat, poultry, fish, eggs, milk, and leftovers) held above 40°F (4°C) for 2 hours or more.",
+                    "You may safely refreeze or cook frozen food if it still contains ice crystals or is at 40°F (4°C) or below.",
+                    "Never taste food to determine if it is safe after a power outage — when in doubt, throw it out."
+                )
+            )
+
             Spacer(modifier = Modifier.height(8.dp))
         }
     }
