@@ -42,7 +42,8 @@ private data class EmergencyMeal(
     val mealType: String,
     val title: String,
     val ingredients: List<String>,
-    val prepNotes: String,
+    val equipment: String,
+    val prepSteps: List<String>,
     val heatLevel: String
 )
 
@@ -58,42 +59,72 @@ fun MealPlanningScreen(
             mealType = "Breakfast",
             title = "Peanut Butter Ration Bars & Water",
             ingredients = listOf("Peanut Butter", "High-Calorie Ration Bars", "Emergency Drinking Water"),
-            prepNotes = "Spread peanut butter on ration bars for a filling, no-cook morning energy boost.",
+            equipment = "Spoon or butter knife",
+            prepSteps = listOf(
+                "Unwrap one high-calorie ration bar.",
+                "Spread 1–2 tablespoons of peanut butter evenly on top.",
+                "Serve with sealed drinking water."
+            ),
             heatLevel = "No Cook"
         ),
         EmergencyMeal(
             mealType = "Breakfast",
             title = "Powdered Milk & Oats Bowl",
             ingredients = listOf("Powdered Whole Milk", "Emergency Drinking Water"),
-            prepNotes = "Mix powdered milk with clean water and soak oats or serve alongside dry cereal.",
+            equipment = "Clean bowl or cup, spoon",
+            prepSteps = listOf(
+                "Dissolve powdered milk in clean drinking water per package ratio.",
+                "Pour over rolled oats and soak (or warm gently if heat is available).",
+                "Stir well and enjoy."
+            ),
             heatLevel = "No Cook / Low Heat"
         ),
         EmergencyMeal(
             mealType = "Lunch",
             title = "Tuna & Black Bean Salad",
             ingredients = listOf("Canned Tuna in Oil", "Canned Black Beans"),
-            prepNotes = "Drain beans, flake tuna in oil on top, and stir together with a fork. High protein with no heat needed.",
+            equipment = "Manual can opener, fork, bowl",
+            prepSteps = listOf(
+                "Wipe can lids clean before opening.",
+                "Drain black beans and place in a bowl.",
+                "Flake canned tuna with its oil on top and mix gently."
+            ),
             heatLevel = "No Cook"
         ),
         EmergencyMeal(
             mealType = "Lunch",
             title = "Warm Vegetable Soup & Crackers",
             ingredients = listOf("Canned Vegetable Soup", "Emergency Drinking Water"),
-            prepNotes = "Eat directly from the can or warm gently until steaming. Pair with crackers or ration bars.",
+            equipment = "Manual can opener, spoon (pot & camp stove optional)",
+            prepSteps = listOf(
+                "Open soup can and inspect seal/appearance.",
+                "Eat directly cold if power is out, or heat until steaming.",
+                "Serve with crackers or ration bars."
+            ),
             heatLevel = "Optional Heat"
         ),
         EmergencyMeal(
             mealType = "Dinner",
             title = "Rice & Black Beans Bowl",
             ingredients = listOf("Long-Grain White Rice", "Canned Black Beans"),
-            prepNotes = "Simmer white rice in clean water (1:2 ratio), then fold in black beans and warm through.",
+            equipment = "Pot with lid, camp stove, manual can opener, spoon",
+            prepSteps = listOf(
+                "Combine 1 part rice with 2 parts clean water in a pot.",
+                "Bring to a boil, cover, and simmer until tender.",
+                "Fold in drained black beans and warm for 2–3 minutes."
+            ),
             heatLevel = "Camp Stove"
         ),
         EmergencyMeal(
             mealType = "Dinner",
             title = "Red Lentil Stew with Tuna",
             ingredients = listOf("Dried Red Lentils", "Canned Tuna in Oil"),
-            prepNotes = "Boil lentils in clean water (1:3 ratio) until soft, then stir in canned tuna for extra calories.",
+            equipment = "Pot with lid, camp stove, manual can opener, spoon",
+            prepSteps = listOf(
+                "Rinse lentils if water allows and combine 1 part lentils with 3 parts water.",
+                "Simmer 15–20 minutes until soft.",
+                "Stir in canned tuna in oil for added protein and calories."
+            ),
             heatLevel = "Camp Stove"
         )
     )
@@ -134,6 +165,39 @@ fun MealPlanningScreen(
                 )
                 meals.filter { it.mealType == section }.forEach { meal ->
                     MealCard(meal = meal, pantryItems = pantryItems)
+                }
+            }
+
+            Card(
+                shape = RoundedCornerShape(20.dp),
+                colors = CardDefaults.cardColors(containerColor = SoftSage),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Column(
+                    modifier = Modifier.padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Text(
+                        text = "Planning by Emergency Situation",
+                        style = MaterialTheme.typography.titleMedium,
+                        color = ForestGreen,
+                        fontWeight = FontWeight.Bold
+                    )
+                    Text(
+                        text = "• Power Outage: Eat refrigerated perishables first (~4 hrs), then freezer items, then shelf-stable canned/no-cook foods.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = ForestGreen
+                    )
+                    Text(
+                        text = "• Evacuation / Go-Bag: Pack lightweight, no-cook rations (ration bars, peanut butter, tuna pouches, sealed water).",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = ForestGreen
+                    )
+                    Text(
+                        text = "• Shelter-in-Place: Use bulk staples (rice, lentils, oats) and rotate canned goods first-in, first-out (FIFO).",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = ForestGreen
+                    )
                 }
             }
             Spacer(modifier = Modifier.height(8.dp))
@@ -186,16 +250,25 @@ private fun MealCard(
                 }
             }
             Text(
-                text = "Supplies: ${meal.ingredients.joinToString(", ")}",
+                text = "Ingredients: ${meal.ingredients.joinToString(", ")}",
                 style = MaterialTheme.typography.bodySmall,
                 color = FreshGreen,
                 fontWeight = FontWeight.Medium
             )
             Text(
-                text = meal.prepNotes,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                text = "Equipment: ${meal.equipment}",
+                style = MaterialTheme.typography.bodySmall,
+                color = ForestGreen
             )
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                meal.prepSteps.forEachIndexed { index, step ->
+                    Text(
+                        text = "${index + 1}. $step",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
             Text(
                 text = "Method: ${meal.heatLevel}",
                 style = MaterialTheme.typography.labelLarge,
