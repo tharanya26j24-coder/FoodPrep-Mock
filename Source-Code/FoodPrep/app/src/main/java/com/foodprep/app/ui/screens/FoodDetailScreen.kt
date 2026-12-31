@@ -37,6 +37,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.foodprep.app.data.database.EmergencyFoodDatabase
+import com.foodprep.app.data.model.FoodCategory
 import com.foodprep.app.data.model.FoodItem
 import com.foodprep.app.ui.components.CategoryBadgeIcon
 import com.foodprep.app.ui.theme.AmberSoft
@@ -57,6 +59,21 @@ fun FoodDetailScreen(
     onRemove: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val dbEntry = EmergencyFoodDatabase.entries.find {
+        it.name.equals(item.name, ignoreCase = true)
+    } ?: EmergencyFoodDatabase.byCategory(item.category).firstOrNull()
+
+    val (allergens, dietary) = when (item.category) {
+        FoodCategory.GRAINS -> "May contain Wheat/Gluten (check package label)" to "Vegan / Vegetarian (typical)"
+        FoodCategory.CANNED_GOODS -> "Check label for soy, celery, or added sodium" to "Vegetarian (verify broth/ingredients)"
+        FoodCategory.WATER -> "None" to "Suitable for all diets"
+        FoodCategory.PROTEIN -> "Fish or Peanuts (depending on item; verify label)" to "High Protein, Gluten-Free (typical)"
+        FoodCategory.BEANS_LEGUMES -> "None typically (check cross-contamination label)" to "Vegan, Vegetarian, Gluten-Free"
+        FoodCategory.DAIRY_ALT -> "Milk (dairy items) or Oats/Gluten (plant alternatives)" to "Vegetarian (dairy-free for plant milk)"
+        FoodCategory.SNACKS -> "May contain Peanuts, Tree Nuts, or Soy" to "Vegetarian (verify honey/bar label)"
+        FoodCategory.MEDICAL_NUTRITION -> "Check label for artificial flavors or allergens" to "Verify package label"
+    }
+
     Scaffold(
         modifier = modifier,
         containerColor = MaterialTheme.colorScheme.background,
@@ -141,16 +158,117 @@ fun FoodDetailScreen(
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     Text(
-                        text = "Description & Storage Notes",
+                        text = "Description",
                         style = MaterialTheme.typography.titleMedium,
                         color = ForestGreen
                     )
                     Text(
-                        text = item.notes.ifBlank {
-                            "Store in a cool, dry place away from direct sunlight. Check seal integrity regularly."
+                        text = dbEntry?.description ?: item.notes.ifBlank {
+                            "Emergency reserve food item stored in your pantry."
                         },
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+
+            Card(
+                shape = RoundedCornerShape(20.dp),
+                colors = CardDefaults.cardColors(containerColor = PureWhite),
+                elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Column(
+                    modifier = Modifier.padding(18.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    Text(
+                        text = "Preparation Instructions",
+                        style = MaterialTheme.typography.titleMedium,
+                        color = ForestGreen
+                    )
+                    Text(
+                        text = dbEntry?.preparationSteps
+                            ?: "Follow manufacturer package instructions using clean drinking water.",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Text(
+                        text = "Required Equipment: ${dbEntry?.requiredEquipment ?: "Manual can opener or utensil as needed"}",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = FreshGreen,
+                        fontWeight = FontWeight.Medium
+                    )
+                }
+            }
+
+            Card(
+                shape = RoundedCornerShape(20.dp),
+                colors = CardDefaults.cardColors(containerColor = PureWhite),
+                elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Column(
+                    modifier = Modifier.padding(18.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Text(
+                        text = "Storage Conditions & Shelf Life",
+                        style = MaterialTheme.typography.titleMedium,
+                        color = ForestGreen
+                    )
+                    Text(
+                        text = dbEntry?.storageInstructions
+                            ?: "Store in a cool, dry place away from direct sunlight and pests.",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Surface(
+                        shape = RoundedCornerShape(10.dp),
+                        color = SoftSage
+                    ) {
+                        Text(
+                            text = dbEntry?.shelfLifeCondition
+                                ?: "Check manufacturer seal and printed label before use.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = ForestGreen,
+                            modifier = Modifier.padding(10.dp)
+                        )
+                    }
+                }
+            }
+
+            Card(
+                shape = RoundedCornerShape(20.dp),
+                colors = CardDefaults.cardColors(containerColor = PureWhite),
+                elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Column(
+                    modifier = Modifier.padding(18.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Text(
+                        text = "Ingredients, Allergens & Dietary Info",
+                        style = MaterialTheme.typography.titleMedium,
+                        color = ForestGreen
+                    )
+                    Text(
+                        text = "Ingredients: Refer to product packaging for exact formulation (${item.name}).",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Text(
+                        text = "Allergens: $allergens",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = AmberWarm,
+                        fontWeight = FontWeight.Medium
+                    )
+                    Text(
+                        text = "Dietary Suitability: $dietary",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = FreshGreen,
+                        fontWeight = FontWeight.Medium
                     )
                 }
             }
