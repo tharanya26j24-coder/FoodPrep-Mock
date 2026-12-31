@@ -31,6 +31,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.foodprep.app.data.model.FoodCategory
+import com.foodprep.app.ui.screens.CategoryDetailScreen
 import com.foodprep.app.ui.screens.DashboardScreen
 import com.foodprep.app.ui.screens.FavoritesScreen
 import com.foodprep.app.ui.screens.FoodDetailScreen
@@ -61,6 +63,7 @@ fun FoodPrepApp(
 ) {
     val uiState by viewModel.uiState.collectAsState()
     val backStack = remember { mutableStateListOf(FoodPrepTab.HOME) }
+    var selectedCategoryDetail by remember { mutableStateOf<FoodCategory?>(null) }
     var selectedFoodId by remember { mutableStateOf<String?>(null) }
     val selectedFood = selectedFoodId?.let { id ->
         uiState.foodItems.find { it.id == id }
@@ -69,6 +72,7 @@ fun FoodPrepApp(
 
     fun navigateTo(tab: FoodPrepTab) {
         selectedFoodId = null
+        selectedCategoryDetail = null
         if (currentTab == tab) return
         if (tab == FoodPrepTab.HOME) {
             backStack.clear()
@@ -79,12 +83,12 @@ fun FoodPrepApp(
         }
     }
 
-    // Back button closes Food Details first, then pops visited tabs back to Home
-    BackHandler(enabled = selectedFood != null || backStack.size > 1) {
-        if (selectedFood != null) {
-            selectedFoodId = null
-        } else if (backStack.size > 1) {
-            backStack.removeAt(backStack.lastIndex)
+    // Back button closes Food Details first, then Category Details, then pops tabs back to Home
+    BackHandler(enabled = selectedFood != null || selectedCategoryDetail != null || backStack.size > 1) {
+        when {
+            selectedFood != null -> selectedFoodId = null
+            selectedCategoryDetail != null -> selectedCategoryDetail = null
+            backStack.size > 1 -> backStack.removeAt(backStack.lastIndex)
         }
     }
 
@@ -111,8 +115,8 @@ fun FoodPrepApp(
             }
         }
     ) { innerPadding ->
-        if (selectedFood != null) {
-            FoodDetailScreen(
+        when {
+            selectedFood != null -> FoodDetailScreen(
                 item = selectedFood,
                 onBack = { selectedFoodId = null },
                 onToggleFavorite = { viewModel.toggleFavorite(selectedFood.id) },
@@ -120,8 +124,18 @@ fun FoodPrepApp(
                 onRemove = { viewModel.removeFoodItem(selectedFood.id) },
                 modifier = Modifier.padding(innerPadding)
             )
-        } else {
-            AnimatedContent(
+            selectedCategoryDetail != null -> {
+                val category = selectedCategoryDetail!!
+                CategoryDetailScreen(
+                    category = category,
+                    items = uiState.foodItems.filter { it.category == category },
+                    onBack = { selectedCategoryDetail = null },
+                    onItemClick = { item -> selectedFoodId = item.id },
+                    onToggleFavorite = viewModel::toggleFavorite,
+                    modifier = Modifier.padding(innerPadding)
+                )
+            }
+            else -> AnimatedContent(
                 targetState = currentTab,
                 transitionSpec = {
                     fadeIn(animationSpec = tween(220)) togetherWith
@@ -134,10 +148,7 @@ fun FoodPrepApp(
                         uiState = uiState,
                         onSearchQueryChange = viewModel::setSearchQuery,
                         onToggleFavorite = viewModel::toggleFavorite,
-                        onCategoryClick = { category ->
-                            viewModel.selectCategory(category)
-                            navigateTo(FoodPrepTab.CATEGORIES)
-                        },
+                        onCategoryClick = { category -> selectedCategoryDetail = category },
                         modifier = Modifier.padding(innerPadding)
                     )
                     FoodPrepTab.CATEGORIES -> PantryScreen(
