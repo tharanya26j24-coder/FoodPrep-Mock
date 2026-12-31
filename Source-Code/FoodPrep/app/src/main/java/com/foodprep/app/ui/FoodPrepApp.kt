@@ -1,5 +1,6 @@
 package com.foodprep.app.ui
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -7,10 +8,11 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Calculate
-import androidx.compose.material.icons.filled.Checklist
-import androidx.compose.material.icons.filled.Dashboard
-import androidx.compose.material.icons.filled.Inventory2
+import androidx.compose.material.icons.filled.Bookmark
+import androidx.compose.material.icons.filled.Category
+import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.MenuBook
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
@@ -21,38 +23,58 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.foodprep.app.ui.screens.ChecklistScreen
 import com.foodprep.app.ui.screens.DashboardScreen
+import com.foodprep.app.ui.screens.FavoritesScreen
+import com.foodprep.app.ui.screens.GuidesScreen
 import com.foodprep.app.ui.screens.PantryScreen
-import com.foodprep.app.ui.screens.RationCalculatorScreen
+import com.foodprep.app.ui.screens.SettingsScreen
 import com.foodprep.app.ui.theme.ForestGreen
 import com.foodprep.app.ui.theme.PureWhite
 import com.foodprep.app.ui.theme.SoftSage
 import com.foodprep.app.ui.viewmodel.FoodPrepViewModel
 
-private enum class FoodPrepTab(
+enum class FoodPrepTab(
     val label: String,
     val icon: ImageVector
 ) {
-    DASHBOARD("Readiness", Icons.Default.Dashboard),
-    PANTRY("Pantry", Icons.Default.Inventory2),
-    CALCULATOR("Rations", Icons.Default.Calculate),
-    CHECKLIST("Checklist", Icons.Default.Checklist)
+    HOME("Home", Icons.Default.Home),
+    CATEGORIES("Categories", Icons.Default.Category),
+    FAVORITES("Favorites", Icons.Default.Bookmark),
+    GUIDES("Guides", Icons.Default.MenuBook),
+    SETTINGS("Settings", Icons.Default.Settings)
 }
 
 @Composable
 fun FoodPrepApp(
+    darkThemeEnabled: Boolean = false,
+    onToggleDarkTheme: (Boolean) -> Unit = {},
     viewModel: FoodPrepViewModel = viewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()
-    var currentTab by remember { mutableStateOf(FoodPrepTab.DASHBOARD) }
+    val backStack = remember { mutableStateListOf(FoodPrepTab.HOME) }
+    val currentTab = backStack.last()
+
+    fun navigateTo(tab: FoodPrepTab) {
+        if (currentTab == tab) return
+        if (tab == FoodPrepTab.HOME) {
+            backStack.clear()
+            backStack.add(FoodPrepTab.HOME)
+        } else {
+            backStack.remove(tab)
+            backStack.add(tab)
+        }
+    }
+
+    // Back button returns through visited tabs and finally to Home before exiting
+    BackHandler(enabled = backStack.size > 1) {
+        backStack.removeAt(backStack.lastIndex)
+    }
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
@@ -64,9 +86,9 @@ fun FoodPrepApp(
                 FoodPrepTab.entries.forEach { tab ->
                     NavigationBarItem(
                         selected = currentTab == tab,
-                        onClick = { currentTab = tab },
+                        onClick = { navigateTo(tab) },
                         icon = { Icon(tab.icon, contentDescription = tab.label) },
-                        label = { Text(tab.label) },
+                        label = { Text(tab.label, maxLines = 1) },
                         colors = NavigationBarItemDefaults.colors(
                             selectedIconColor = ForestGreen,
                             selectedTextColor = ForestGreen,
@@ -86,17 +108,17 @@ fun FoodPrepApp(
             label = "FoodPrepTabTransition"
         ) { tab ->
             when (tab) {
-                FoodPrepTab.DASHBOARD -> DashboardScreen(
+                FoodPrepTab.HOME -> DashboardScreen(
                     uiState = uiState,
                     onSearchQueryChange = viewModel::setSearchQuery,
                     onToggleFavorite = viewModel::toggleFavorite,
                     onCategoryClick = { category ->
                         viewModel.selectCategory(category)
-                        currentTab = FoodPrepTab.PANTRY
+                        navigateTo(FoodPrepTab.CATEGORIES)
                     },
                     modifier = Modifier.padding(innerPadding)
                 )
-                FoodPrepTab.PANTRY -> PantryScreen(
+                FoodPrepTab.CATEGORIES -> PantryScreen(
                     uiState = uiState,
                     onSearchQueryChange = viewModel::setSearchQuery,
                     onSelectCategory = viewModel::selectCategory,
@@ -105,15 +127,19 @@ fun FoodPrepApp(
                     onAddItem = viewModel::addFoodItem,
                     modifier = Modifier.padding(innerPadding)
                 )
-                FoodPrepTab.CALCULATOR -> RationCalculatorScreen(
+                FoodPrepTab.FAVORITES -> FavoritesScreen(
                     uiState = uiState,
-                    onUpdatePlan = viewModel::updateRationPlan,
+                    onToggleFavorite = viewModel::toggleFavorite,
                     modifier = Modifier.padding(innerPadding)
                 )
-                FoodPrepTab.CHECKLIST -> ChecklistScreen(
+                FoodPrepTab.GUIDES -> GuidesScreen(
                     uiState = uiState,
-                    onToggleItem = viewModel::toggleChecklistItem,
-                    onAddItem = viewModel::addChecklistItem,
+                    modifier = Modifier.padding(innerPadding)
+                )
+                FoodPrepTab.SETTINGS -> SettingsScreen(
+                    uiState = uiState,
+                    darkThemeEnabled = darkThemeEnabled,
+                    onToggleDarkTheme = onToggleDarkTheme,
                     modifier = Modifier.padding(innerPadding)
                 )
             }
