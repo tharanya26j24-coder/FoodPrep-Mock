@@ -46,6 +46,7 @@ fun GuidesScreen(
     onOpenFoodSafety: () -> Unit = {},
     onOpenMealPlan: () -> Unit = {},
     onOpenChecklist: () -> Unit = {},
+    onOpenCalculator: () -> Unit = {},
     onGuideClick: (PreparationGuide) -> Unit = {},
     modifier: Modifier = Modifier
 ) {
@@ -113,6 +114,14 @@ fun GuidesScreen(
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Text("Open Readiness Checklist (${uiState.summary.checklistCompletionPercent}%)", color = PureWhite)
+                }
+                Button(
+                    onClick = onOpenCalculator,
+                    shape = RoundedCornerShape(14.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = FreshGreen),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text("Open Food & Water Calculator", color = PureWhite)
                 }
             }
         }
