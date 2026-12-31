@@ -21,6 +21,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.material.icons.filled.BookmarkBorder
 import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Inventory2
 import androidx.compose.material.icons.filled.LocalFireDepartment
 import androidx.compose.material.icons.filled.MenuBook
@@ -69,6 +70,7 @@ fun DashboardScreen(
     onSearchQueryChange: (String) -> Unit = {},
     onToggleFavorite: (String) -> Unit = {},
     onCategoryClick: (FoodCategory) -> Unit = {},
+    onItemClick: (FoodItem) -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val summary = uiState.summary
@@ -131,6 +133,17 @@ fun DashboardScreen(
                     contentDescription = "Search",
                     tint = ForestGreen
                 )
+            },
+            trailingIcon = {
+                if (uiState.searchQuery.isNotEmpty()) {
+                    IconButton(onClick = { onSearchQueryChange("") }) {
+                        Icon(
+                            imageVector = Icons.Default.Close,
+                            contentDescription = "Clear Search",
+                            tint = ForestGreen
+                        )
+                    }
+                }
             },
             placeholder = { Text("Search emergency foods or guides...") },
             singleLine = true,
@@ -280,11 +293,18 @@ fun DashboardScreen(
             title = if (query.isBlank()) "Featured Emergency Foods" else "Matching Foods (${featuredFoods.size})"
         )
         if (featuredFoods.isEmpty()) {
-            Text(
-                text = "No matching foods found for \"$query\".",
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
+            Card(
+                shape = RoundedCornerShape(18.dp),
+                colors = CardDefaults.cardColors(containerColor = WarmCreamCard),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text(
+                    text = "No matching emergency foods found for \"$query\". Try another name, category, or keyword.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(16.dp)
+                )
+            }
         } else {
             Row(
                 modifier = Modifier
@@ -295,6 +315,7 @@ fun DashboardScreen(
                 featuredFoods.forEach { item ->
                     FeaturedFoodCard(
                         item = item,
+                        onClick = { onItemClick(item) },
                         onToggleFavorite = { onToggleFavorite(item.id) }
                     )
                 }
@@ -383,9 +404,11 @@ private fun SectionHeader(title: String) {
 @Composable
 private fun FeaturedFoodCard(
     item: FoodItem,
+    onClick: () -> Unit,
     onToggleFavorite: () -> Unit
 ) {
     Card(
+        onClick = onClick,
         shape = RoundedCornerShape(20.dp),
         colors = CardDefaults.cardColors(containerColor = PureWhite),
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),

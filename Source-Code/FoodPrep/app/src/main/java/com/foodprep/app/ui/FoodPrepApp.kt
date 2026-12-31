@@ -176,6 +176,7 @@ fun FoodPrepApp(
                         onSearchQueryChange = viewModel::setSearchQuery,
                         onToggleFavorite = viewModel::toggleFavorite,
                         onCategoryClick = { category -> selectedCategoryDetail = category },
+                        onItemClick = { item -> selectedFoodId = item.id },
                         modifier = Modifier.padding(innerPadding)
                     )
                     FoodPrepTab.CATEGORIES -> PantryScreen(
