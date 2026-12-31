@@ -42,6 +42,17 @@ data class PreparationGuide(
     val tag: String
 )
 
+data class EmergencyFoodEntry(
+    val id: String,
+    val name: String,
+    val category: FoodCategory,
+    val description: String,
+    val storageInstructions: String,
+    val shelfLifeCondition: String,
+    val preparationSteps: String,
+    val requiredEquipment: String
+)
+
 data class ChecklistItem(
     val id: String = UUID.randomUUID().toString(),
     val title: String,
