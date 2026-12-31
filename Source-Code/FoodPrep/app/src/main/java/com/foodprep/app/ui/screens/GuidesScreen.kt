@@ -28,6 +28,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
+import com.foodprep.app.ui.components.StorageMethodIllustration
 import com.foodprep.app.ui.theme.ForestGreen
 import com.foodprep.app.ui.theme.FreshGreen
 import com.foodprep.app.ui.theme.PureWhite
@@ -100,19 +101,7 @@ fun GuidesScreen(
                             .padding(16.dp),
                         verticalAlignment = Alignment.Top
                     ) {
-                        Box(
-                            modifier = Modifier
-                                .size(48.dp)
-                                .clip(RoundedCornerShape(14.dp))
-                                .background(SoftSage),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.MenuBook,
-                                contentDescription = guide.tag,
-                                tint = ForestGreen
-                            )
-                        }
+                        StorageMethodIllustration(tag = guide.tag)
                         Spacer(modifier = Modifier.width(14.dp))
                         Column(
                             modifier = Modifier.weight(1f),
