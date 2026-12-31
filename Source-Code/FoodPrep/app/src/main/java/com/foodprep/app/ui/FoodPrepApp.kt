@@ -38,6 +38,7 @@ import com.foodprep.app.ui.screens.FavoritesScreen
 import com.foodprep.app.ui.screens.FoodDetailScreen
 import com.foodprep.app.ui.screens.FoodSafetyScreen
 import com.foodprep.app.ui.screens.GuidesScreen
+import com.foodprep.app.ui.screens.MealPlanningScreen
 import com.foodprep.app.ui.screens.PantryScreen
 import com.foodprep.app.ui.screens.SettingsScreen
 import com.foodprep.app.ui.theme.ForestGreen
@@ -67,6 +68,7 @@ fun FoodPrepApp(
     var selectedCategoryDetail by remember { mutableStateOf<FoodCategory?>(null) }
     var selectedFoodId by remember { mutableStateOf<String?>(null) }
     var showFoodSafety by remember { mutableStateOf(false) }
+    var showMealPlan by remember { mutableStateOf(false) }
     val selectedFood = selectedFoodId?.let { id ->
         uiState.foodItems.find { it.id == id }
     }
@@ -76,6 +78,7 @@ fun FoodPrepApp(
         selectedFoodId = null
         selectedCategoryDetail = null
         showFoodSafety = false
+        showMealPlan = false
         if (currentTab == tab) return
         if (tab == FoodPrepTab.HOME) {
             backStack.clear()
@@ -86,11 +89,12 @@ fun FoodPrepApp(
         }
     }
 
-    // Back button closes Food Details / Safety / Category Details before popping tabs back to Home
-    BackHandler(enabled = selectedFood != null || showFoodSafety || selectedCategoryDetail != null || backStack.size > 1) {
+    // Back button closes overlay screens before popping tabs back to Home
+    BackHandler(enabled = selectedFood != null || showFoodSafety || showMealPlan || selectedCategoryDetail != null || backStack.size > 1) {
         when {
             selectedFood != null -> selectedFoodId = null
             showFoodSafety -> showFoodSafety = false
+            showMealPlan -> showMealPlan = false
             selectedCategoryDetail != null -> selectedCategoryDetail = null
             backStack.size > 1 -> backStack.removeAt(backStack.lastIndex)
         }
@@ -130,6 +134,11 @@ fun FoodPrepApp(
             )
             showFoodSafety -> FoodSafetyScreen(
                 onBack = { showFoodSafety = false },
+                modifier = Modifier.padding(innerPadding)
+            )
+            showMealPlan -> MealPlanningScreen(
+                pantryItems = uiState.foodItems,
+                onBack = { showMealPlan = false },
                 modifier = Modifier.padding(innerPadding)
             )
             selectedCategoryDetail != null -> {
@@ -177,6 +186,7 @@ fun FoodPrepApp(
                     FoodPrepTab.GUIDES -> GuidesScreen(
                         uiState = uiState,
                         onOpenFoodSafety = { showFoodSafety = true },
+                        onOpenMealPlan = { showMealPlan = true },
                         modifier = Modifier.padding(innerPadding)
                     )
                     FoodPrepTab.SETTINGS -> SettingsScreen(
