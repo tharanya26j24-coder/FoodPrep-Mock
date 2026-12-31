@@ -9,9 +9,11 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
@@ -19,7 +21,9 @@ import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -39,6 +43,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.foodprep.app.data.model.FoodCategory
 import com.foodprep.app.data.model.FoodItem
+import com.foodprep.app.ui.components.CategoryBadgeIcon
+import com.foodprep.app.ui.theme.ForestGreen
+import com.foodprep.app.ui.theme.PureWhite
+import com.foodprep.app.ui.theme.SoftSage
 import com.foodprep.app.ui.viewmodel.FoodPrepUiState
 
 @Composable
@@ -55,8 +63,13 @@ fun PantryScreen(
 
     Scaffold(
         modifier = modifier,
+        containerColor = MaterialTheme.colorScheme.background,
         floatingActionButton = {
-            FloatingActionButton(onClick = { showAddDialog = true }) {
+            FloatingActionButton(
+                onClick = { showAddDialog = true },
+                containerColor = ForestGreen,
+                contentColor = PureWhite
+            ) {
                 Icon(Icons.Default.Add, contentDescription = "Add Ration")
             }
         }
@@ -71,7 +84,7 @@ fun PantryScreen(
             Text(
                 text = "Emergency Pantry",
                 style = MaterialTheme.typography.headlineMedium,
-                fontWeight = FontWeight.Bold
+                color = ForestGreen
             )
             Spacer(modifier = Modifier.height(12.dp))
 
@@ -81,10 +94,11 @@ fun PantryScreen(
                 leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
                 placeholder = { Text("Search rations or notes...") },
                 singleLine = true,
+                shape = RoundedCornerShape(16.dp),
                 modifier = Modifier.fillMaxWidth()
             )
 
-            Spacer(modifier = Modifier.height(8.dp))
+            Spacer(modifier = Modifier.height(10.dp))
 
             Row(
                 modifier = Modifier
@@ -95,13 +109,21 @@ fun PantryScreen(
                 FilterChip(
                     selected = uiState.selectedCategory == null,
                     onClick = { onSelectCategory(null) },
-                    label = { Text("All") }
+                    label = { Text("All") },
+                    colors = FilterChipDefaults.filterChipColors(
+                        selectedContainerColor = SoftSage,
+                        selectedLabelColor = ForestGreen
+                    )
                 )
                 FoodCategory.entries.forEach { category ->
                     FilterChip(
                         selected = uiState.selectedCategory == category,
                         onClick = { onSelectCategory(category) },
-                        label = { Text(category.displayName) }
+                        label = { Text(category.displayName) },
+                        colors = FilterChipDefaults.filterChipColors(
+                            selectedContainerColor = SoftSage,
+                            selectedLabelColor = ForestGreen
+                        )
                     )
                 }
             }
@@ -143,23 +165,31 @@ private fun FoodItemCard(
     onDecrease: () -> Unit,
     onDelete: () -> Unit
 ) {
-    Card(modifier = Modifier.fillMaxWidth()) {
+    Card(
+        shape = RoundedCornerShape(20.dp),
+        colors = CardDefaults.cardColors(containerColor = PureWhite),
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
+        modifier = Modifier.fillMaxWidth()
+    ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(14.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
+            verticalAlignment = Alignment.CenterVertically
         ) {
+            CategoryBadgeIcon(category = item.category)
+            Spacer(modifier = Modifier.width(12.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = item.name,
                     style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold
+                    fontWeight = FontWeight.SemiBold,
+                    color = ForestGreen
                 )
                 Text(
                     text = "${item.category.displayName} • ${item.totalCalories} kcal",
-                    style = MaterialTheme.typography.bodySmall
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 val expiryText = if (item.isExpiringSoon) {
                     "Expires in ${item.daysUntilExpiry} days (Rotate soon)"
@@ -208,7 +238,7 @@ private fun AddFoodItemDialog(
     var calories by remember { mutableStateOf("400") }
     var expiryDays by remember { mutableStateOf("365") }
     var notes by remember { mutableStateOf("") }
-    var selectedCategory by remember { mutableStateOf(FoodCategory.CANNED_GOODS) }
+    val selectedCategory = FoodCategory.CANNED_GOODS
 
     AlertDialog(
         onDismissRequest = onDismiss,

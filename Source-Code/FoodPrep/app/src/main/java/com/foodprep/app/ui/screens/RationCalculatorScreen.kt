@@ -8,16 +8,23 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.foodprep.app.ui.theme.ForestGreen
+import com.foodprep.app.ui.theme.FreshGreen
+import com.foodprep.app.ui.theme.PureWhite
+import com.foodprep.app.ui.theme.SoftSage
+import com.foodprep.app.ui.theme.WarmCream
 import com.foodprep.app.ui.viewmodel.FoodPrepUiState
 import kotlin.math.roundToInt
 
@@ -41,14 +48,20 @@ fun RationCalculatorScreen(
         Text(
             text = "Ration Calculator",
             style = MaterialTheme.typography.headlineMedium,
-            fontWeight = FontWeight.Bold
+            color = ForestGreen
         )
 
-        Card(modifier = Modifier.fillMaxWidth()) {
-            Column(modifier = Modifier.padding(16.dp)) {
+        Card(
+            shape = RoundedCornerShape(20.dp),
+            colors = CardDefaults.cardColors(containerColor = PureWhite),
+            elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Column(modifier = Modifier.padding(18.dp)) {
                 Text(
                     text = "Household Size: ${plan.peopleCount} people",
-                    style = MaterialTheme.typography.titleMedium
+                    style = MaterialTheme.typography.titleMedium,
+                    color = ForestGreen
                 )
                 Slider(
                     value = plan.peopleCount.toFloat(),
@@ -56,63 +69,91 @@ fun RationCalculatorScreen(
                         onUpdatePlan(it.roundToInt(), plan.targetDays, plan.caloriesPerPersonPerDay)
                     },
                     valueRange = 1f..12f,
-                    steps = 10
+                    steps = 10,
+                    colors = SliderDefaults.colors(
+                        thumbColor = ForestGreen,
+                        activeTrackColor = FreshGreen,
+                        inactiveTrackColor = SoftSage
+                    )
                 )
 
                 Spacer(modifier = Modifier.height(8.dp))
 
                 Text(
                     text = "Target Duration: ${plan.targetDays} days",
-                    style = MaterialTheme.typography.titleMedium
+                    style = MaterialTheme.typography.titleMedium,
+                    color = ForestGreen
                 )
                 Slider(
                     value = plan.targetDays.toFloat(),
                     onValueChange = {
                         onUpdatePlan(plan.peopleCount, it.roundToInt(), plan.caloriesPerPersonPerDay)
                     },
-                    valueRange = 3f..90f
+                    valueRange = 3f..90f,
+                    colors = SliderDefaults.colors(
+                        thumbColor = ForestGreen,
+                        activeTrackColor = FreshGreen,
+                        inactiveTrackColor = SoftSage
+                    )
                 )
 
                 Spacer(modifier = Modifier.height(8.dp))
 
                 Text(
                     text = "Daily Calories / Person: ${plan.caloriesPerPersonPerDay} kcal",
-                    style = MaterialTheme.typography.titleMedium
+                    style = MaterialTheme.typography.titleMedium,
+                    color = ForestGreen
                 )
                 Slider(
                     value = plan.caloriesPerPersonPerDay.toFloat(),
                     onValueChange = {
                         onUpdatePlan(plan.peopleCount, plan.targetDays, it.roundToInt())
                     },
-                    valueRange = 1200f..3200f
+                    valueRange = 1200f..3200f,
+                    colors = SliderDefaults.colors(
+                        thumbColor = ForestGreen,
+                        activeTrackColor = FreshGreen,
+                        inactiveTrackColor = SoftSage
+                    )
                 )
             }
         }
 
         Card(
-            colors = CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.primaryContainer
-            ),
+            shape = RoundedCornerShape(22.dp),
+            colors = CardDefaults.cardColors(containerColor = ForestGreen),
+            elevation = CardDefaults.cardElevation(defaultElevation = 3.dp),
             modifier = Modifier.fillMaxWidth()
         ) {
             Column(
-                modifier = Modifier.padding(16.dp),
+                modifier = Modifier.padding(18.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 Text(
                     text = "Required Reserves",
-                    style = MaterialTheme.typography.titleMedium,
+                    style = MaterialTheme.typography.titleLarge,
+                    color = PureWhite,
                     fontWeight = FontWeight.Bold
                 )
-                Text("Total Calories Needed: ${plan.totalCaloriesNeeded} kcal")
-                Text("Total Water Needed: ${plan.totalWaterLitersNeeded.roundToInt()} Liters")
-                Text("Currently Stored: $storedCalories kcal")
+                Text(
+                    text = "Total Calories Needed: ${plan.totalCaloriesNeeded} kcal",
+                    color = WarmCream
+                )
+                Text(
+                    text = "Total Water Needed: ${plan.totalWaterLitersNeeded.roundToInt()} Liters",
+                    color = WarmCream
+                )
+                Text(
+                    text = "Currently Stored: $storedCalories kcal",
+                    color = WarmCream
+                )
                 Text(
                     text = if (calorieGap == 0) {
                         "Status: Calorie goal fully met!"
                     } else {
                         "Calorie Gap: $calorieGap kcal remaining"
                     },
+                    color = PureWhite,
                     fontWeight = FontWeight.SemiBold
                 )
             }

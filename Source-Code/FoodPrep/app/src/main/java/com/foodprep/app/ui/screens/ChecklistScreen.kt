@@ -10,11 +10,14 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Checkbox
+import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -29,9 +32,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
+import com.foodprep.app.ui.theme.ForestGreen
+import com.foodprep.app.ui.theme.FreshGreen
+import com.foodprep.app.ui.theme.PureWhite
+import com.foodprep.app.ui.theme.SoftSage
 import com.foodprep.app.ui.viewmodel.FoodPrepUiState
 
 @Composable
@@ -45,8 +51,13 @@ fun ChecklistScreen(
 
     Scaffold(
         modifier = modifier,
+        containerColor = MaterialTheme.colorScheme.background,
         floatingActionButton = {
-            FloatingActionButton(onClick = { showAddDialog = true }) {
+            FloatingActionButton(
+                onClick = { showAddDialog = true },
+                containerColor = ForestGreen,
+                contentColor = PureWhite
+            ) {
                 Icon(Icons.Default.Add, contentDescription = "Add Checklist Task")
             }
         }
@@ -61,7 +72,7 @@ fun ChecklistScreen(
             Text(
                 text = "Readiness Checklist",
                 style = MaterialTheme.typography.headlineMedium,
-                fontWeight = FontWeight.Bold
+                color = ForestGreen
             )
             Text(
                 text = "${uiState.summary.checklistCompletionPercent}% completed",
@@ -77,6 +88,11 @@ fun ChecklistScreen(
                 items(uiState.checklistItems, key = { it.id }) { item ->
                     Card(
                         onClick = { onToggleItem(item.id) },
+                        shape = RoundedCornerShape(18.dp),
+                        colors = CardDefaults.cardColors(
+                            containerColor = if (item.isCompleted) SoftSage else PureWhite
+                        ),
+                        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Row(
@@ -87,12 +103,17 @@ fun ChecklistScreen(
                         ) {
                             Checkbox(
                                 checked = item.isCompleted,
-                                onCheckedChange = { onToggleItem(item.id) }
+                                onCheckedChange = { onToggleItem(item.id) },
+                                colors = CheckboxDefaults.colors(
+                                    checkedColor = FreshGreen,
+                                    uncheckedColor = ForestGreen
+                                )
                             )
                             Column(modifier = Modifier.padding(start = 8.dp)) {
                                 Text(
                                     text = item.title,
                                     style = MaterialTheme.typography.titleMedium,
+                                    color = ForestGreen,
                                     textDecoration = if (item.isCompleted) {
                                         TextDecoration.LineThrough
                                     } else {
