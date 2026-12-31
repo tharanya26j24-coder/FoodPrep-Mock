@@ -1,0 +1,146 @@
+package com.foodprep.app.data.repository
+
+import com.foodprep.app.data.model.ChecklistItem
+import com.foodprep.app.data.model.FoodCategory
+import com.foodprep.app.data.model.FoodItem
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+
+class FoodPrepRepository {
+
+    private val _foodItems = MutableStateFlow(defaultFoodItems())
+    val foodItems: StateFlow<List<FoodItem>> = _foodItems.asStateFlow()
+
+    private val _checklistItems = MutableStateFlow(defaultChecklistItems())
+    val checklistItems: StateFlow<List<ChecklistItem>> = _checklistItems.asStateFlow()
+
+    fun addFoodItem(item: FoodItem) {
+        _foodItems.update { current -> listOf(item) + current }
+    }
+
+    fun updateFoodQuantity(id: String, delta: Int) {
+        _foodItems.update { current ->
+            current.mapNotNull { item ->
+                if (item.id == id) {
+                    val newQty = (item.quantity + delta).coerceAtLeast(0)
+                    if (newQty == 0) null else item.copy(quantity = newQty)
+                } else {
+                    item
+                }
+            }
+        }
+    }
+
+    fun removeFoodItem(id: String) {
+        _foodItems.update { current -> current.filterNot { it.id == id } }
+    }
+
+    fun toggleChecklistItem(id: String) {
+        _checklistItems.update { current ->
+            current.map { item ->
+                if (item.id == id) item.copy(isCompleted = !item.isCompleted) else item
+            }
+        }
+    }
+
+    fun addChecklistItem(title: String, description: String) {
+        if (title.isBlank()) return
+        val newItem = ChecklistItem(
+            title = title.trim(),
+            description = description.trim()
+        )
+        _checklistItems.update { current -> listOf(newItem) + current }
+    }
+
+    private fun defaultFoodItems(): List<FoodItem> = listOf(
+        FoodItem(
+            name = "Long-Grain White Rice",
+            category = FoodCategory.GRAINS,
+            quantity = 4,
+            unit = "kg bags",
+            caloriesPerUnit = 3600,
+            daysUntilExpiry = 720,
+            notes = "Stored in airtight mylar bags"
+        ),
+        FoodItem(
+            name = "Emergency Drinking Water",
+            category = FoodCategory.WATER,
+            quantity = 12,
+            unit = "2L bottles",
+            caloriesPerUnit = 0,
+            daysUntilExpiry = 365,
+            notes = "Keep in cool dark place"
+        ),
+        FoodItem(
+            name = "Canned Black Beans",
+            category = FoodCategory.CANNED_GOODS,
+            quantity = 10,
+            unit = "cans",
+            caloriesPerUnit = 420,
+            daysUntilExpiry = 180
+        ),
+        FoodItem(
+            name = "Peanut Butter",
+            category = FoodCategory.PROTEIN,
+            quantity = 3,
+            unit = "jars",
+            caloriesPerUnit = 2800,
+            daysUntilExpiry = 25,
+            notes = "Rotate soon"
+        ),
+        FoodItem(
+            name = "High-Calorie Ration Bars",
+            category = FoodCategory.SNACKS,
+            quantity = 6,
+            unit = "packs",
+            caloriesPerUnit = 2400,
+            daysUntilExpiry = 1460
+        ),
+        FoodItem(
+            name = "Canned Tuna in Oil",
+            category = FoodCategory.PROTEIN,
+            quantity = 8,
+            unit = "cans",
+            caloriesPerUnit = 320,
+            daysUntilExpiry = 210
+        ),
+        FoodItem(
+            name = "Oral Rehydration Salts",
+            category = FoodCategory.MEDICAL_NUTRITION,
+            quantity = 15,
+            unit = "sachets",
+            caloriesPerUnit = 45,
+            daysUntilExpiry = 540
+        )
+    )
+
+    private fun defaultChecklistItems(): List<ChecklistItem> = listOf(
+        ChecklistItem(
+            title = "Manual Can Opener",
+            description = "Verify at least 2 manual openers are in the emergency kit",
+            isCompleted = true
+        ),
+        ChecklistItem(
+            title = "Water Purification Tablets",
+            description = "Check expiration date and pack 50+ tablets",
+            isCompleted = true
+        ),
+        ChecklistItem(
+            title = "72-Hour Go-Bag Rations",
+            description = "Pack no-cook high-calorie bars and water pouches",
+            isCompleted = false
+        ),
+        ChecklistItem(
+            title = "Portable Camp Stove & Fuel",
+            description = "Test igniter and confirm 2+ fuel canisters",
+            isCompleted = false
+        ),
+        ChecklistItem(
+            title = "Rotate Expiring Pantry Items",
+            description = "Move items expiring within 30 days to front of shelf",
+            isCompleted = false
+        )
+    )
+}
