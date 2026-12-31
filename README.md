@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # <App Name>
 
 > **Chest No:** `<Chest Number>`  
@@ -165,3 +166,6 @@ Copy the generated APK from `Source-Code/build/app/outputs/flutter-apk/app-relea
 
 Every milestone is tracked using a two-commit progression workflow.  
 View the full history in [CHANGELOG.md](CHANGELOG.md).
+=======
+# FoodPrep-Mock
+>>>>>>> 75f475689b756175e63b5d77ab22b3a0469595bc
