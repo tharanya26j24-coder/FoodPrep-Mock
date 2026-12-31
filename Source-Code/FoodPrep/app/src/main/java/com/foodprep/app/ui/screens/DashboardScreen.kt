@@ -213,6 +213,73 @@ fun DashboardScreen(
             }
         }
 
+        // Preparation Status Card (Completed vs Pending Tasks)
+        val completedTasks = uiState.checklistItems.count { it.isCompleted }
+        val pendingTasks = uiState.checklistItems.size - completedTasks
+        val statusLabel = when {
+            summary.readinessScore >= 80 -> "Well Prepared"
+            summary.readinessScore >= 50 -> "In Progress"
+            else -> "Needs Prep"
+        }
+        Card(
+            shape = RoundedCornerShape(20.dp),
+            colors = CardDefaults.cardColors(containerColor = PureWhite),
+            elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Column(
+                modifier = Modifier.padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = "Preparation Status",
+                        style = MaterialTheme.typography.titleMedium,
+                        color = ForestGreen,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                    Surface(
+                        shape = RoundedCornerShape(10.dp),
+                        color = if (summary.readinessScore >= 80) SoftSage else AmberSoft
+                    ) {
+                        Text(
+                            text = statusLabel,
+                            style = MaterialTheme.typography.labelLarge,
+                            color = if (summary.readinessScore >= 80) ForestGreen else AmberWarm,
+                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
+                        )
+                    }
+                }
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Text(
+                        text = "Completed: $completedTasks tasks",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = FreshGreen,
+                        fontWeight = FontWeight.Medium
+                    )
+                    Text(
+                        text = "Pending: $pendingTasks tasks",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = AmberWarm,
+                        fontWeight = FontWeight.Medium
+                    )
+                    Text(
+                        text = "${summary.checklistCompletionPercent}%",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = ForestGreen,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+            }
+        }
+
         // Quick Stats Row
         Row(
             modifier = Modifier.fillMaxWidth(),
