@@ -45,6 +45,7 @@ fun GuidesScreen(
     uiState: FoodPrepUiState,
     onOpenFoodSafety: () -> Unit = {},
     onOpenMealPlan: () -> Unit = {},
+    onOpenChecklist: () -> Unit = {},
     onGuideClick: (PreparationGuide) -> Unit = {},
     modifier: Modifier = Modifier
 ) {
@@ -104,6 +105,14 @@ fun GuidesScreen(
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Text("Open Emergency Meal Plan", color = PureWhite)
+                }
+                Button(
+                    onClick = onOpenChecklist,
+                    shape = RoundedCornerShape(14.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = ForestGreen),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text("Open Readiness Checklist (${uiState.summary.checklistCompletionPercent}%)", color = PureWhite)
                 }
             }
         }

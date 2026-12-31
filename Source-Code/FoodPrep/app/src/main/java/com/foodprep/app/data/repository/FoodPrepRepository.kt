@@ -185,28 +185,43 @@ class FoodPrepRepository(context: Context? = null) {
 
     private fun defaultChecklistItems(): List<ChecklistItem> = listOf(
         ChecklistItem(
-            title = "Manual Can Opener",
-            description = "Verify at least 2 manual openers are in the emergency kit",
+            title = "Food Supplies (3–14 Day Stock)",
+            description = "Pack non-perishable grains, canned goods, protein, and no-cook ration bars",
             isCompleted = true
         ),
         ChecklistItem(
-            title = "Water Purification Tablets",
-            description = "Check expiration date and pack 50+ tablets",
+            title = "Drinking Water Reserve",
+            description = "Store at least 1 gallon (3.8L) of sealed water per person per day",
             isCompleted = true
         ),
         ChecklistItem(
-            title = "72-Hour Go-Bag Rations",
-            description = "Pack no-cook high-calorie bars and water pouches",
+            title = "Water Purification Tablets / Filter",
+            description = "Verify sealed packaging and pack backup water disinfection supplies",
             isCompleted = false
+        ),
+        ChecklistItem(
+            title = "Airtight Storage & FIFO Rotation",
+            description = "Store dry goods off the floor in cool, dark containers and rotate older items forward",
+            isCompleted = false
+        ),
+        ChecklistItem(
+            title = "Manual Can Opener & Utensils",
+            description = "Verify at least 2 manual can openers, spoons, forks, and food-safe wipes",
+            isCompleted = true
         ),
         ChecklistItem(
             title = "Portable Camp Stove & Fuel",
-            description = "Test igniter and confirm 2+ fuel canisters",
+            description = "Test igniter outdoors and confirm 2+ backup fuel canisters",
             isCompleted = false
         ),
         ChecklistItem(
-            title = "Rotate Expiring Pantry Items",
-            description = "Move items expiring within 30 days to front of shelf",
+            title = "Dietary & Allergen Needs",
+            description = "Include labeled allergen-free, infant, senior, or medical nutrition items as needed",
+            isCompleted = false
+        ),
+        ChecklistItem(
+            title = "72-Hour Go-Bag Rations",
+            description = "Keep lightweight, no-cook rations ready for rapid evacuation",
             isCompleted = false
         )
     )
