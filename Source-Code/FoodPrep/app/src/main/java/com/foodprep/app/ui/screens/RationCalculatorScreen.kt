@@ -13,6 +13,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
@@ -157,6 +158,37 @@ fun RationCalculatorScreen(
                     fontWeight = FontWeight.SemiBold
                 )
             }
+        }
+
+        Card(
+            shape = RoundedCornerShape(18.dp),
+            colors = CardDefaults.cardColors(containerColor = SoftSage),
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Column(
+                modifier = Modifier.padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                Text(
+                    text = "Official Planning Guidance",
+                    style = MaterialTheme.typography.titleMedium,
+                    color = ForestGreen,
+                    fontWeight = FontWeight.SemiBold
+                )
+                Text(
+                    text = "Ready.gov & USDA guidelines recommend approximately 1 gallon (3.5–3.8 L) of drinking water and ~2,000 kcal of non-perishable food per person per day.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = ForestGreen
+                )
+            }
+        }
+
+        OutlinedButton(
+            onClick = { onUpdatePlan(2, 14, 2000) },
+            shape = RoundedCornerShape(14.dp),
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text("Reset to Default Plan (2 People • 14 Days)", color = ForestGreen)
         }
     }
 }
