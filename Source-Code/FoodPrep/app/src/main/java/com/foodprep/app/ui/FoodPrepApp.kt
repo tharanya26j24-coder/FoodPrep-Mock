@@ -88,6 +88,12 @@ fun FoodPrepApp(
             when (tab) {
                 FoodPrepTab.DASHBOARD -> DashboardScreen(
                     uiState = uiState,
+                    onSearchQueryChange = viewModel::setSearchQuery,
+                    onToggleFavorite = viewModel::toggleFavorite,
+                    onCategoryClick = { category ->
+                        viewModel.selectCategory(category)
+                        currentTab = FoodPrepTab.PANTRY
+                    },
                     modifier = Modifier.padding(innerPadding)
                 )
                 FoodPrepTab.PANTRY -> PantryScreen(

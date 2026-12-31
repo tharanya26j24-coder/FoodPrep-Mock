@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.foodprep.app.data.model.ChecklistItem
 import com.foodprep.app.data.model.FoodCategory
 import com.foodprep.app.data.model.FoodItem
+import com.foodprep.app.data.model.PreparationGuide
 import com.foodprep.app.data.model.RationPlan
 import com.foodprep.app.data.model.ReadinessSummary
 import com.foodprep.app.data.repository.FoodPrepRepository
@@ -19,6 +20,7 @@ import kotlin.math.roundToInt
 data class FoodPrepUiState(
     val foodItems: List<FoodItem> = emptyList(),
     val checklistItems: List<ChecklistItem> = emptyList(),
+    val preparationGuides: List<PreparationGuide> = emptyList(),
     val rationPlan: RationPlan = RationPlan(),
     val selectedCategory: FoodCategory? = null,
     val searchQuery: String = "",
@@ -31,6 +33,9 @@ data class FoodPrepUiState(
         readinessScore = 0
     )
 ) {
+    val favoriteItems: List<FoodItem>
+        get() = foodItems.filter { it.isFavorite }
+
     val filteredFoodItems: List<FoodItem>
         get() = foodItems.filter { item ->
             val matchesCategory = selectedCategory == null || item.category == selectedCategory
@@ -52,10 +57,10 @@ class FoodPrepViewModel(
     val uiState: StateFlow<FoodPrepUiState> = combine(
         repository.foodItems,
         repository.checklistItems,
+        repository.preparationGuides,
         _rationPlan,
-        _selectedCategory,
-        _searchQuery
-    ) { items, checklist, plan, category, query ->
+        _selectedCategory
+    ) { items, checklist, guides, plan, category ->
         val totalCalories = items.sumOf { it.totalCalories }
         val dailyNeed = (plan.peopleCount * plan.caloriesPerPersonPerDay).coerceAtLeast(1)
         val daysCovered = totalCalories / dailyNeed
@@ -73,9 +78,10 @@ class FoodPrepViewModel(
         FoodPrepUiState(
             foodItems = items,
             checklistItems = checklist,
+            preparationGuides = guides,
             rationPlan = plan,
             selectedCategory = category,
-            searchQuery = query,
+            searchQuery = _searchQuery.value,
             summary = ReadinessSummary(
                 totalItems = items.sumOf { it.quantity },
                 totalCaloriesAvailable = totalCalories,
@@ -85,6 +91,8 @@ class FoodPrepViewModel(
                 readinessScore = readinessScore
             )
         )
+    }.combine(_searchQuery) { state, query ->
+        state.copy(searchQuery = query)
     }.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5000),
@@ -128,6 +136,10 @@ class FoodPrepViewModel(
 
     fun removeFoodItem(id: String) {
         repository.removeFoodItem(id)
+    }
+
+    fun toggleFavorite(id: String) {
+        repository.toggleFavorite(id)
     }
 
     fun toggleChecklistItem(id: String) {

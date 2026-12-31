@@ -3,6 +3,7 @@ package com.foodprep.app.data.repository
 import com.foodprep.app.data.model.ChecklistItem
 import com.foodprep.app.data.model.FoodCategory
 import com.foodprep.app.data.model.FoodItem
+import com.foodprep.app.data.model.PreparationGuide
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -15,6 +16,17 @@ class FoodPrepRepository {
 
     private val _checklistItems = MutableStateFlow(defaultChecklistItems())
     val checklistItems: StateFlow<List<ChecklistItem>> = _checklistItems.asStateFlow()
+
+    private val _preparationGuides = MutableStateFlow(defaultPreparationGuides())
+    val preparationGuides: StateFlow<List<PreparationGuide>> = _preparationGuides.asStateFlow()
+
+    fun toggleFavorite(id: String) {
+        _foodItems.update { current ->
+            current.map { item ->
+                if (item.id == id) item.copy(isFavorite = !item.isFavorite) else item
+            }
+        }
+    }
 
     fun addFoodItem(item: FoodItem) {
         _foodItems.update { current -> listOf(item) + current }
@@ -62,7 +74,8 @@ class FoodPrepRepository {
             unit = "kg bags",
             caloriesPerUnit = 3600,
             daysUntilExpiry = 720,
-            notes = "Stored in airtight mylar bags"
+            notes = "Stored in airtight mylar bags",
+            isFavorite = true
         ),
         FoodItem(
             name = "Emergency Drinking Water",
@@ -71,7 +84,8 @@ class FoodPrepRepository {
             unit = "2L bottles",
             caloriesPerUnit = 0,
             daysUntilExpiry = 365,
-            notes = "Keep in cool dark place"
+            notes = "Keep in cool dark place",
+            isFavorite = true
         ),
         FoodItem(
             name = "Canned Black Beans",
@@ -141,6 +155,27 @@ class FoodPrepRepository {
             title = "Rotate Expiring Pantry Items",
             description = "Move items expiring within 30 days to front of shelf",
             isCompleted = false
+        )
+    )
+
+    private fun defaultPreparationGuides(): List<PreparationGuide> = listOf(
+        PreparationGuide(
+            title = "72-Hour Emergency Kit Basics",
+            duration = "5 min read",
+            summary = "Pack 3 days of no-cook calories, 10L water per person, and a manual can opener.",
+            tag = "Starter"
+        ),
+        PreparationGuide(
+            title = "Safe Water Storage & Purification",
+            duration = "4 min read",
+            summary = "Rotate sealed bottles every 6-12 months and keep purification tablets accessible.",
+            tag = "Water"
+        ),
+        PreparationGuide(
+            title = "FIFO Pantry Rotation Method",
+            duration = "3 min read",
+            summary = "Place newly bought rations in the back so older items are used first before expiry.",
+            tag = "Storage"
         )
     )
 }

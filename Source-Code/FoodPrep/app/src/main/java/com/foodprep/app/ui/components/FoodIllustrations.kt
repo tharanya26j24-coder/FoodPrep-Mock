@@ -35,6 +35,37 @@ import com.foodprep.app.ui.theme.SoftSage
 import com.foodprep.app.ui.theme.WarmCreamCard
 
 @Composable
+fun FoodPrepLogo(modifier: Modifier = Modifier) {
+    Box(
+        modifier = modifier
+            .size(46.dp)
+            .clip(RoundedCornerShape(14.dp))
+            .background(ForestGreen),
+        contentAlignment = Alignment.Center
+    ) {
+        Canvas(modifier = Modifier.size(30.dp)) {
+            val w = size.width
+            val h = size.height
+            // Leaf shield
+            val leaf = Path().apply {
+                moveTo(w * 0.50f, h * 0.86f)
+                quadraticTo(w * 0.14f, h * 0.58f, w * 0.28f, h * 0.22f)
+                quadraticTo(w * 0.64f, h * 0.16f, w * 0.78f, h * 0.44f)
+                quadraticTo(w * 0.80f, h * 0.68f, w * 0.50f, h * 0.86f)
+                close()
+            }
+            drawPath(path = leaf, color = MintFresh)
+            drawLine(
+                color = PureWhite,
+                start = Offset(w * 0.50f, h * 0.76f),
+                end = Offset(w * 0.50f, h * 0.34f),
+                strokeWidth = 3f
+            )
+        }
+    }
+}
+
+@Composable
 fun EmergencyKitIllustration(modifier: Modifier = Modifier) {
     Canvas(modifier = modifier.size(76.dp)) {
         val w = size.width

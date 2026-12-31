@@ -20,7 +20,8 @@ data class FoodItem(
     val unit: String,
     val caloriesPerUnit: Int,
     val daysUntilExpiry: Int,
-    val notes: String = ""
+    val notes: String = "",
+    val isFavorite: Boolean = false
 ) {
     val totalCalories: Int
         get() = quantity * caloriesPerUnit
@@ -31,6 +32,14 @@ data class FoodItem(
     val isExpired: Boolean
         get() = daysUntilExpiry <= 0
 }
+
+data class PreparationGuide(
+    val id: String = UUID.randomUUID().toString(),
+    val title: String,
+    val duration: String,
+    val summary: String,
+    val tag: String
+)
 
 data class ChecklistItem(
     val id: String = UUID.randomUUID().toString(),
