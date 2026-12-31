@@ -2,6 +2,7 @@ package com.foodprep.app.ui.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.foodprep.app.data.database.EmergencyFoodDatabase
 import com.foodprep.app.data.model.ChecklistItem
 import com.foodprep.app.data.model.FoodCategory
 import com.foodprep.app.data.model.FoodItem
@@ -39,9 +40,17 @@ data class FoodPrepUiState(
     val filteredFoodItems: List<FoodItem>
         get() = foodItems.filter { item ->
             val matchesCategory = selectedCategory == null || item.category == selectedCategory
-            val matchesQuery = searchQuery.isBlank() ||
-                item.name.contains(searchQuery, ignoreCase = true) ||
-                item.notes.contains(searchQuery, ignoreCase = true)
+            if (searchQuery.isBlank()) return@filter matchesCategory
+            val q = searchQuery.trim()
+            val dbEntry = EmergencyFoodDatabase.entries.find {
+                it.name.equals(item.name, ignoreCase = true)
+            }
+            val matchesQuery = item.name.contains(q, ignoreCase = true) ||
+                item.category.displayName.contains(q, ignoreCase = true) ||
+                item.notes.contains(q, ignoreCase = true) ||
+                (dbEntry?.description?.contains(q, ignoreCase = true) == true) ||
+                (dbEntry?.storageInstructions?.contains(q, ignoreCase = true) == true) ||
+                (dbEntry?.preparationSteps?.contains(q, ignoreCase = true) == true)
             matchesCategory && matchesQuery
         }
 }
