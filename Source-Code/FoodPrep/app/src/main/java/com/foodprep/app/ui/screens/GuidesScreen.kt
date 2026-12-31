@@ -17,7 +17,11 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.MenuBook
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -38,6 +42,7 @@ import com.foodprep.app.ui.viewmodel.FoodPrepUiState
 @Composable
 fun GuidesScreen(
     uiState: FoodPrepUiState,
+    onOpenFoodSafety: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     Column(
@@ -80,6 +85,15 @@ fun GuidesScreen(
                     style = MaterialTheme.typography.bodySmall,
                     color = ForestGreen
                 )
+                Spacer(modifier = Modifier.height(6.dp))
+                Button(
+                    onClick = onOpenFoodSafety,
+                    shape = RoundedCornerShape(14.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = ForestGreen),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text("Open Food Safety & Hygiene Guide", color = PureWhite)
+                }
             }
         }
         Spacer(modifier = Modifier.height(12.dp))
