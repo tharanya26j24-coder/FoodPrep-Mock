@@ -24,6 +24,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.foodprep.app.data.model.FoodItem
 import com.foodprep.app.ui.components.CategoryBadgeIcon
 import com.foodprep.app.ui.theme.ForestGreen
 import com.foodprep.app.ui.theme.FreshGreen
@@ -35,6 +36,7 @@ import com.foodprep.app.ui.viewmodel.FoodPrepUiState
 fun FavoritesScreen(
     uiState: FoodPrepUiState,
     onToggleFavorite: (String) -> Unit,
+    onItemClick: (FoodItem) -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val favorites = uiState.favoriteItems
@@ -77,6 +79,7 @@ fun FavoritesScreen(
             ) {
                 items(favorites, key = { it.id }) { item ->
                     Card(
+                        onClick = { onItemClick(item) },
                         shape = RoundedCornerShape(20.dp),
                         colors = CardDefaults.cardColors(containerColor = PureWhite),
                         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),

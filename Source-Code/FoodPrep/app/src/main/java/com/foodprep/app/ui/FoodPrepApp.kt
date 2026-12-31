@@ -192,6 +192,7 @@ fun FoodPrepApp(
                     FoodPrepTab.FAVORITES -> FavoritesScreen(
                         uiState = uiState,
                         onToggleFavorite = viewModel::toggleFavorite,
+                        onItemClick = { item -> selectedFoodId = item.id },
                         modifier = Modifier.padding(innerPadding)
                     )
                     FoodPrepTab.GUIDES -> GuidesScreen(
