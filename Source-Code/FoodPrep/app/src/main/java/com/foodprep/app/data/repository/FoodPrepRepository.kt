@@ -188,22 +188,40 @@ class FoodPrepRepository {
 
     private fun defaultPreparationGuides(): List<PreparationGuide> = listOf(
         PreparationGuide(
-            title = "72-Hour Emergency Kit Basics",
-            duration = "5 min read",
-            summary = "Pack 3 days of no-cook calories, 10L water per person, and a manual can opener.",
-            tag = "Starter"
+            title = "Dry Storage Best Practices",
+            duration = "4 min read",
+            summary = "Store grains, beans, and canned goods in a cool (50–70°F / 10–21°C), dark, dry area off the floor in airtight food-grade containers to block moisture and pests.",
+            tag = "Dry Storage"
+        ),
+        PreparationGuide(
+            title = "Refrigeration Safety During Outages",
+            duration = "3 min read",
+            summary = "Keep the refrigerator at 40°F (4°C) or below. Keep doors closed—an unopened fridge stays cold for about 4 hours during a power outage.",
+            tag = "Refrigeration"
+        ),
+        PreparationGuide(
+            title = "Freezing & Thawing Guide",
+            duration = "3 min read",
+            summary = "Maintain freezers at 0°F (-18°C) or below. A full freezer holds temperature for ~48 hours (24 hours if half-full) if left unopened.",
+            tag = "Freezing"
         ),
         PreparationGuide(
             title = "Safe Water Storage & Purification",
             duration = "4 min read",
-            summary = "Rotate sealed bottles every 6-12 months and keep purification tablets accessible.",
+            summary = "Store 1 gallon (3.8L) per person per day in sealed food-grade containers away from chemicals, heat, and sunlight. Rotate stored water regularly.",
             tag = "Water"
         ),
         PreparationGuide(
-            title = "FIFO Pantry Rotation Method",
+            title = "Moisture & Contamination Prevention",
             duration = "3 min read",
-            summary = "Place newly bought rations in the back so older items are used first before expiry.",
-            tag = "Storage"
+            summary = "Use FIFO (first-in, first-out) rotation. Discard swollen, leaking, or deeply dented cans, and keep raw foods separated from ready-to-eat items.",
+            tag = "Safety"
+        ),
+        PreparationGuide(
+            title = "72-Hour Emergency Kit Basics",
+            duration = "5 min read",
+            summary = "Pack 3 days of no-cook calories, sealed water, electrolyte packets, and a manual can opener.",
+            tag = "Starter"
         )
     )
 }

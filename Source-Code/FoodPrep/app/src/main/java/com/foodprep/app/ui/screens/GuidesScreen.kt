@@ -46,16 +46,42 @@ fun GuidesScreen(
     ) {
         Spacer(modifier = Modifier.height(14.dp))
         Text(
-            text = "Preparation Guides",
+            text = "Storage & Prep Guides",
             style = MaterialTheme.typography.headlineMedium,
             color = ForestGreen
         )
         Text(
-            text = "Essential emergency food & water tips",
+            text = "Dry storage, refrigeration, freezing, water & safety",
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
         Spacer(modifier = Modifier.height(14.dp))
+
+        Card(
+            shape = RoundedCornerShape(20.dp),
+            colors = CardDefaults.cardColors(containerColor = SoftSage),
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Column(
+                modifier = Modifier.padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                Text(
+                    text = "Safe Temperature Quick Reference",
+                    style = MaterialTheme.typography.titleMedium,
+                    color = ForestGreen
+                )
+                Text(
+                    text = "• Dry Storage: 50–70°F (10–21°C), low humidity\n" +
+                        "• Refrigerator: 40°F (4°C) or below\n" +
+                        "• Freezer: 0°F (-18°C) or below\n" +
+                        "• Danger Zone: 40–140°F (4–60°C) — discard perishable food left out over 2 hours",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = ForestGreen
+                )
+            }
+        }
+        Spacer(modifier = Modifier.height(12.dp))
 
         LazyColumn(
             verticalArrangement = Arrangement.spacedBy(12.dp),
