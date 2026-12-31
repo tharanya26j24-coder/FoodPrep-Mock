@@ -218,6 +218,33 @@ class FoodPrepRepository {
             tag = "Safety"
         ),
         PreparationGuide(
+            title = "No-Cook Meal Preparation",
+            duration = "3 min read",
+            summary = "1. Wipe can lids clean before opening.\n" +
+                "2. Drain canned beans or tuna if desired.\n" +
+                "3. Combine directly in one bowl or on crackers.\n" +
+                "4. Pair with peanut butter or ration bars for balanced energy.",
+            tag = "Starter"
+        ),
+        PreparationGuide(
+            title = "Basic Emergency Cooking Methods",
+            duration = "4 min read",
+            summary = "1. Always cook outdoors or in a well-ventilated space when using camp stoves.\n" +
+                "2. Place stove on a flat, non-flammable surface away from tents or drapes.\n" +
+                "3. Keep pot lids on to boil faster and conserve fuel.\n" +
+                "4. Simmer grains and lentils gently until fully tender.",
+            tag = "Dry Storage"
+        ),
+        PreparationGuide(
+            title = "Water-Saving Prep Techniques",
+            duration = "3 min read",
+            summary = "1. Reuse pasta or vegetable cooking water as a base for soups or stews.\n" +
+                "2. Soak dry oats or lentils ahead of time to reduce boiling time and water loss.\n" +
+                "3. Eat directly from cans or foil pouches to minimize dishwashing.\n" +
+                "4. Wipe utensils with a clean towel or food-safe wipe before rinsing.",
+            tag = "Water"
+        ),
+        PreparationGuide(
             title = "72-Hour Emergency Kit Basics",
             duration = "5 min read",
             summary = "Pack 3 days of no-cook calories, sealed water, electrolyte packets, and a manual can opener.",
