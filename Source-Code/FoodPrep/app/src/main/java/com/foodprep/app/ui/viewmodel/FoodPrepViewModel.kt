@@ -1,6 +1,7 @@
 package com.foodprep.app.ui.viewmodel
 
-import androidx.lifecycle.ViewModel
+import android.app.Application
+import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.foodprep.app.data.database.EmergencyFoodDatabase
 import com.foodprep.app.data.model.ChecklistItem
@@ -56,8 +57,10 @@ data class FoodPrepUiState(
 }
 
 class FoodPrepViewModel(
-    private val repository: FoodPrepRepository = FoodPrepRepository()
-) : ViewModel() {
+    application: Application
+) : AndroidViewModel(application) {
+
+    private val repository = FoodPrepRepository(application.applicationContext)
 
     private val _rationPlan = MutableStateFlow(RationPlan())
     private val _selectedCategory = MutableStateFlow<FoodCategory?>(null)

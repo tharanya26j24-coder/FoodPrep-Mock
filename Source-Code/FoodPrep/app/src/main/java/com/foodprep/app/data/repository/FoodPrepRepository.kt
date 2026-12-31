@@ -1,5 +1,7 @@
 package com.foodprep.app.data.repository
 
+import android.content.Context
+import android.content.SharedPreferences
 import com.foodprep.app.data.model.ChecklistItem
 import com.foodprep.app.data.model.FoodCategory
 import com.foodprep.app.data.model.FoodItem
@@ -9,9 +11,12 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 
-class FoodPrepRepository {
+class FoodPrepRepository(context: Context? = null) {
 
-    private val _foodItems = MutableStateFlow(defaultFoodItems())
+    private val prefs: SharedPreferences? =
+        context?.applicationContext?.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+
+    private val _foodItems = MutableStateFlow(loadInitialFoodItems())
     val foodItems: StateFlow<List<FoodItem>> = _foodItems.asStateFlow()
 
     private val _checklistItems = MutableStateFlow(defaultChecklistItems())
@@ -20,12 +25,32 @@ class FoodPrepRepository {
     private val _preparationGuides = MutableStateFlow(defaultPreparationGuides())
     val preparationGuides: StateFlow<List<PreparationGuide>> = _preparationGuides.asStateFlow()
 
+    private fun loadInitialFoodItems(): List<FoodItem> {
+        val defaults = defaultFoodItems()
+        val savedNames = prefs?.getStringSet(KEY_FAVORITES, null) ?: return defaults
+        return defaults.map { item ->
+            item.copy(isFavorite = savedNames.contains(item.name))
+        }
+    }
+
+    private fun persistFavorites(items: List<FoodItem>) {
+        val favoriteNames = items.filter { it.isFavorite }.map { it.name }.toSet()
+        prefs?.edit()?.putStringSet(KEY_FAVORITES, favoriteNames)?.apply()
+    }
+
     fun toggleFavorite(id: String) {
         _foodItems.update { current ->
-            current.map { item ->
+            val updated = current.map { item ->
                 if (item.id == id) item.copy(isFavorite = !item.isFavorite) else item
             }
+            persistFavorites(updated)
+            updated
         }
+    }
+
+    companion object {
+        private const val PREFS_NAME = "foodprep_prefs"
+        private const val KEY_FAVORITES = "favorite_food_names"
     }
 
     fun addFoodItem(item: FoodItem) {
