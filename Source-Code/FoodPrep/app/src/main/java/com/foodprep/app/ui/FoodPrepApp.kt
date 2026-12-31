@@ -32,11 +32,13 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.foodprep.app.data.model.FoodCategory
+import com.foodprep.app.data.model.PreparationGuide
 import com.foodprep.app.ui.screens.CategoryDetailScreen
 import com.foodprep.app.ui.screens.DashboardScreen
 import com.foodprep.app.ui.screens.FavoritesScreen
 import com.foodprep.app.ui.screens.FoodDetailScreen
 import com.foodprep.app.ui.screens.FoodSafetyScreen
+import com.foodprep.app.ui.screens.GuideDetailScreen
 import com.foodprep.app.ui.screens.GuidesScreen
 import com.foodprep.app.ui.screens.MealPlanningScreen
 import com.foodprep.app.ui.screens.PantryScreen
@@ -69,6 +71,7 @@ fun FoodPrepApp(
     var selectedFoodId by remember { mutableStateOf<String?>(null) }
     var showFoodSafety by remember { mutableStateOf(false) }
     var showMealPlan by remember { mutableStateOf(false) }
+    var selectedGuide by remember { mutableStateOf<PreparationGuide?>(null) }
     val selectedFood = selectedFoodId?.let { id ->
         uiState.foodItems.find { it.id == id }
     }
@@ -79,6 +82,7 @@ fun FoodPrepApp(
         selectedCategoryDetail = null
         showFoodSafety = false
         showMealPlan = false
+        selectedGuide = null
         if (currentTab == tab) return
         if (tab == FoodPrepTab.HOME) {
             backStack.clear()
@@ -90,9 +94,10 @@ fun FoodPrepApp(
     }
 
     // Back button closes overlay screens before popping tabs back to Home
-    BackHandler(enabled = selectedFood != null || showFoodSafety || showMealPlan || selectedCategoryDetail != null || backStack.size > 1) {
+    BackHandler(enabled = selectedFood != null || selectedGuide != null || showFoodSafety || showMealPlan || selectedCategoryDetail != null || backStack.size > 1) {
         when {
             selectedFood != null -> selectedFoodId = null
+            selectedGuide != null -> selectedGuide = null
             showFoodSafety -> showFoodSafety = false
             showMealPlan -> showMealPlan = false
             selectedCategoryDetail != null -> selectedCategoryDetail = null
@@ -130,6 +135,11 @@ fun FoodPrepApp(
                 onToggleFavorite = { viewModel.toggleFavorite(selectedFood.id) },
                 onUpdateQuantity = { delta -> viewModel.updateFoodQuantity(selectedFood.id, delta) },
                 onRemove = { viewModel.removeFoodItem(selectedFood.id) },
+                modifier = Modifier.padding(innerPadding)
+            )
+            selectedGuide != null -> GuideDetailScreen(
+                guide = selectedGuide!!,
+                onBack = { selectedGuide = null },
                 modifier = Modifier.padding(innerPadding)
             )
             showFoodSafety -> FoodSafetyScreen(
@@ -187,6 +197,7 @@ fun FoodPrepApp(
                         uiState = uiState,
                         onOpenFoodSafety = { showFoodSafety = true },
                         onOpenMealPlan = { showMealPlan = true },
+                        onGuideClick = { guide -> selectedGuide = guide },
                         modifier = Modifier.padding(innerPadding)
                     )
                     FoodPrepTab.SETTINGS -> SettingsScreen(

@@ -32,6 +32,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
+import com.foodprep.app.data.model.PreparationGuide
 import com.foodprep.app.ui.components.StorageMethodIllustration
 import com.foodprep.app.ui.theme.ForestGreen
 import com.foodprep.app.ui.theme.FreshGreen
@@ -44,6 +45,7 @@ fun GuidesScreen(
     uiState: FoodPrepUiState,
     onOpenFoodSafety: () -> Unit = {},
     onOpenMealPlan: () -> Unit = {},
+    onGuideClick: (PreparationGuide) -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     Column(
@@ -113,6 +115,7 @@ fun GuidesScreen(
         ) {
             items(uiState.preparationGuides, key = { it.id }) { guide ->
                 Card(
+                    onClick = { onGuideClick(guide) },
                     shape = RoundedCornerShape(20.dp),
                     colors = CardDefaults.cardColors(containerColor = PureWhite),
                     elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
