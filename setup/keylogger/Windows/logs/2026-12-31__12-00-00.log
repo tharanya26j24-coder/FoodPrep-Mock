@@ -41,3 +41,6 @@ allow_users_to_mark_taks_as_completed_and_calculted_progressss_percentage_save_c
 readliness_info[RSHIFT]
 create_an_emergency_readlines_dashboard_display_preparation_status_[RSHIFT]
 show_completed_tasks_pending_tasks_and_overall_readlines_percentage[UP][UP][UP]
+[UP][UP][UP][LEFT][BACKSPACE]2[RIGHT]
+[UP][UP][UP]
+dispaly_useful_recommandation_based_on_incomplete_checklist_items_add_practical_emergency_preapration_tips_and_supply_planning_info[UP][UP][UP]

@@ -280,6 +280,46 @@ fun DashboardScreen(
             }
         }
 
+        // Dynamic Recommendations Based on Incomplete Checklist Items
+        val pendingList = uiState.checklistItems.filterNot { it.isCompleted }.take(3)
+        Card(
+            shape = RoundedCornerShape(20.dp),
+            colors = CardDefaults.cardColors(containerColor = SoftSage),
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Column(
+                modifier = Modifier.padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Text(
+                    text = if (pendingList.isEmpty()) "All Checklist Tasks Complete!" else "Recommended Next Steps",
+                    style = MaterialTheme.typography.titleMedium,
+                    color = ForestGreen,
+                    fontWeight = FontWeight.SemiBold
+                )
+                if (pendingList.isEmpty()) {
+                    Text(
+                        text = "Great job! Continue rotating stored food and water regularly to stay ready.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = ForestGreen
+                    )
+                } else {
+                    pendingList.forEach { task ->
+                        Text(
+                            text = "• ${task.title} — ${task.description}",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = ForestGreen
+                        )
+                    }
+                }
+                Text(
+                    text = "Supply Rule: Plan ~${plan.peopleCount * plan.targetDays * 4}L water & ${plan.totalCaloriesNeeded} kcal for ${plan.peopleCount} people over ${plan.targetDays} days.",
+                    style = MaterialTheme.typography.labelLarge,
+                    color = FreshGreen
+                )
+            }
+        }
+
         // Quick Stats Row
         Row(
             modifier = Modifier.fillMaxWidth(),
