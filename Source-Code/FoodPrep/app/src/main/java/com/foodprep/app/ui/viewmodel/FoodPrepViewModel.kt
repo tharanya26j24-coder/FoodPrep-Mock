@@ -158,6 +158,10 @@ class FoodPrepViewModel(
         repository.toggleChecklistItem(id)
     }
 
+    fun resetChecklist() {
+        repository.resetChecklist()
+    }
+
     fun addChecklistItem(title: String, description: String) {
         repository.addChecklistItem(title, description)
     }

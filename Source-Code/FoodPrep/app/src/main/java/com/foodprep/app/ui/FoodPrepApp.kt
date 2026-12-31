@@ -217,6 +217,7 @@ fun FoodPrepApp(
                         uiState = uiState,
                         darkThemeEnabled = darkThemeEnabled,
                         onToggleDarkTheme = onToggleDarkTheme,
+                        onResetChecklist = viewModel::resetChecklist,
                         modifier = Modifier.padding(innerPadding)
                     )
                 }

@@ -98,6 +98,11 @@ class FoodPrepRepository(context: Context? = null) {
         }
     }
 
+    fun resetChecklist() {
+        prefs?.edit()?.remove(KEY_COMPLETED_CHECKLIST)?.apply()
+        _checklistItems.value = defaultChecklistItems()
+    }
+
     fun addChecklistItem(title: String, description: String) {
         if (title.isBlank()) return
         val newItem = ChecklistItem(
